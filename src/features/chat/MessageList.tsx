@@ -1,5 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, Pressable, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import {
+  FlatList,
+  Platform,
+  Pressable,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 
 import type { Agent, Message } from '@/core/types';
 import { paginateMessages } from '@/core/pagination';
@@ -37,9 +44,13 @@ export function MessageList({
   const t = useT();
   const locale = useAppStore((s) => s.language);
   const paginationOn = useAppStore((s) => s.features.pagination);
-  // 用户往上翻看历史时，不要被新内容强行拽回底部
-  const stickToBottom = useRef(true);
   const focusIndex = focusMessageId ? messages.findIndex((item) => item.id === focusMessageId) : -1;
+  // 只有用户主动滚动后才按滚动位置取消贴底，初始布局/程序滚动不代表用户在翻历史。
+  const hasInteracted = useRef(false);
+  const stickToBottom = useRef(focusIndex < 0);
+  const handleScrollIntent = useCallback(() => {
+    hasInteracted.current = true;
+  }, []);
   const [visibleCount, setVisibleCount] = useState(() =>
     focusIndex >= 0 ? Math.max(PAGE_SIZE, messages.length - focusIndex + 5) : PAGE_SIZE,
   );
@@ -49,12 +60,23 @@ export function MessageList({
   const pendingAdjust = useRef<{ offset: number; height: number } | null>(null);
   const offsetRef = useRef(0);
   const heightRef = useRef(0);
+  const viewportHeightRef = useRef(0);
+
+  const scrollToBottom = useCallback(() => {
+    if (!stickToBottom.current || heightRef.current <= 0 || viewportHeightRef.current <= 0) return;
+    // scrollToEnd 会用尚未测量消息的平均高度估算末尾；直接使用内容高度并随测量更新修正。
+    listRef.current?.scrollToOffset({
+      offset: Math.max(0, heightRef.current - viewportHeightRef.current),
+      animated: false,
+    });
+  }, []);
 
   // 关掉分页时一次性给出全部消息（小会话无所谓，大会话会慢，设置里写明了）
   const window = paginateMessages(messages, paginationOn ? visibleCount : messages.length, PAGE_SIZE);
 
   const loadOlder = useCallback(() => {
-    if (!paginationOn || !window.hasMore) return;
+    if (!paginationOn || !window.hasMore || pendingAdjust.current) return;
+    stickToBottom.current = false;
     pendingAdjust.current = { offset: offsetRef.current, height: heightRef.current };
     setVisibleCount((count) => count + PAGE_SIZE);
   }, [paginationOn, window.hasMore]);
@@ -63,6 +85,7 @@ export function MessageList({
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
       offsetRef.current = contentOffset.y;
+      if (!hasInteracted.current) return;
       const distance = contentSize.height - (contentOffset.y + layoutMeasurement.height);
       stickToBottom.current = distance < BOTTOM_THRESHOLD;
 
@@ -98,10 +121,9 @@ export function MessageList({
         return;
       }
 
-      if (!stickToBottom.current) return;
-      listRef.current?.scrollToEnd({ animated: false });
+      scrollToBottom();
     },
-    [focusIndex, window.start],
+    [focusIndex, window.start, scrollToBottom],
   );
 
   return (
@@ -135,10 +157,14 @@ export function MessageList({
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       onScroll={handleScroll}
+      onScrollBeginDrag={handleScrollIntent}
+      onTouchMove={handleScrollIntent}
+      {...(Platform.OS === 'web' ? { onWheel: handleScrollIntent } : {})}
       scrollEventThrottle={80}
       onContentSizeChange={handleContentSizeChange}
-      onLayout={() => {
-        if (focusIndex < 0 && stickToBottom.current) listRef.current?.scrollToEnd({ animated: false });
+      onLayout={(event) => {
+        viewportHeightRef.current = event.nativeEvent.layout.height;
+        scrollToBottom();
       }}
       onScrollToIndexFailed={(info) => {
         listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
