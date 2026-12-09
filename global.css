@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * 工业糖精 · 主题层（深色单主题）
+ * 设计规范（React Native Reusables）：语义化 CSS 变量 + HSL 三段式。
+ * 应用只提供深色主题，不引入任何品牌彩色；层次完全靠明度与描边区分。
+ * 所有组件只允许引用语义 token，不允许在组件内写死颜色。
+ */
+@layer base {
+  :root {
+    --background: 0 0% 7%;
+    --foreground: 0 0% 96%;
+
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 96%;
+
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 9%;
+    --primary-soft: 0 0% 18%;
+
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 96%;
+
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 66%;
+
+    --accent: 0 0% 20%;
+    --accent-foreground: 0 0% 92%;
+
+    --destructive: 0 0% 88%;
+    --destructive-foreground: 0 0% 9%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 22%;
+    --ring: 0 0% 72%;
+
+    --saccharin: 0 0% 95%;
+    --industrial: 0 0% 62%;
+    --warning: 0 0% 78%;
+  }
+}

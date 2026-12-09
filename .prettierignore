@@ -1,0 +1,14 @@
+node_modules/
+dist/
+android/
+ios/
+.tools/
+.expo-home/
+.npm-cache/
+.downloads/
+.edge-*/
+screenshots/
+docs/
+README.md
+package-lock.json
+release/

@@ -1,0 +1,44 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-smoke/
+web-build/
+.expo/
+.expo-home/
+.expo-shared/
+
+# 原生工程（由 expo prebuild 按需生成，不入库）
+android/
+ios/
+
+# 本机工具缓存（沙箱内 npm 缓存、Expo home、无头浏览器 profile、临时 JDK）
+.npm-cache/
+.edge-*/
+.tools/
+
+# 环境与密钥
+.env
+.env.*
+*.keystore
+*.jks
+keys/
+keystore.properties
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 截图脚本产物（图片与可读性导出都不入库）
+screenshots/
+
+# 测试产物
+.downloads/
+
+# 日志
+*.log
+npm-debug.log*
+
+# 本地打包产物（APK）
+release/

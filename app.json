@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "工业糖精",
+    "slug": "industrial-saccharin",
+    "scheme": "saccharin",
+    "version": "202612",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "backgroundColor": "#121212",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "cn.yamakiri.pis"
+    },
+    "android": {
+      "package": "cn.yamakiri.pis",
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "工业糖精 · Industrial Saccharin",
+      "shortName": "工业糖精",
+      "themeColor": "#121212",
+      "backgroundColor": "#121212"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "允许工业糖精访问相册，用来给智能体设置头像。"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
