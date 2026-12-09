@@ -527,11 +527,16 @@ export function AgentEditorScreen({ route, navigation }: Props) {
           </Section>
 
           <Section title={t('prompt.preview')}>
-            <View className="flex-row items-center justify-between">
-              <Text variant="caption">{t('agent.promptPreviewHint')}</Text>
+            {/* 说明文字占满剩余宽度、按钮不收缩：否则 RN 的 flexShrink 默认是 0，
+                长文案会把「复制」按钮挤出布局（Web 默认 1，所以只在原生端暴露） */}
+            <View className="flex-row items-center gap-2">
+              <Text variant="caption" className="flex-1">
+                {t('agent.promptPreviewHint')}
+              </Text>
               <Button
                 variant="ghost"
                 size="sm"
+                className="shrink-0"
                 accessibilityLabel={t('prompt.copyPreview')}
                 onPress={async () => {
                   await Clipboard.setStringAsync(promptPreview);
