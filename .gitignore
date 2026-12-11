@@ -42,3 +42,7 @@ npm-debug.log*
 
 # 本地打包产物（APK）
 release/
+
+# 文档与变更记录（仅本地维护，不纳入版本库）
+docs/
+CHANGELOG.md

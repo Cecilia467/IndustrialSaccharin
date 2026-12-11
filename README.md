@@ -52,7 +52,7 @@ npm run ci           # lint / 类型 / 单测 / 格式 / 配置校验
 npm run e2e          # 构建 Web 后端到端测试（本地假模型 + Edge）
 ```
 
-`npm run export:web` 输出静态产物到 `dist/`；Android Release 构建走 `scripts/patch-android-*.mjs`。架构、设计规范与变更记录见 [docs/architecture.md](docs/architecture.md)、[docs/design-system.md](docs/design-system.md)、[CHANGELOG.md](CHANGELOG.md)。
+`npm run export:web` 输出静态产物到 `dist/`；Android Release 构建走 `scripts/patch-android-*.mjs`。架构、设计规范与变更记录仅在本地维护（`docs/`、`CHANGELOG.md`），不纳入版本库。
 
 ## 许可
 
