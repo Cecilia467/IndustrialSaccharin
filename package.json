@@ -2,6 +2,7 @@
   "name": "industrial-saccharin",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.28.5",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
@@ -15,13 +16,13 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run lint && npm run typecheck && npm test && npm run format:check && npm run config:check && npm run ci:check",
+    "ci": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run format:check && pnpm run config:check && pnpm run ci:check",
     "test": "vitest run",
     "test:watch": "vitest",
     "shots": "node scripts/shots.mjs",
     "audit": "node scripts/audit.mjs",
     "audit:dark": "node scripts/audit.mjs --dark",
-    "e2e": "npm run export:web && node scripts/e2e-stream.mjs",
+    "e2e": "pnpm run export:web && node scripts/e2e-stream.mjs",
     "measure": "node scripts/measure.mjs",
     "measure:startup": "node scripts/startup.mjs"
   },

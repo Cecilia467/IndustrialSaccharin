@@ -43,16 +43,18 @@
 
 ## 从源码运行
 
-React Native + Expo SDK 58 + TypeScript + NativeWind，Node.js 24。
+React Native + Expo SDK 58 + TypeScript + NativeWind，Node.js 24；包管理器统一为 **pnpm 11**（npm 锁文件已移除并忽略）。
 
 ```bash
-npm ci
-npm run start        # 或 npm run web
-npm run ci           # lint / 类型 / 单测 / 格式 / 配置校验
-npm run e2e          # 构建 Web 后端到端测试（本地假模型 + Edge）
+pnpm install        # 首次安装依赖；CI 使用 --frozen-lockfile
+pnpm start          # 或 pnpm web
+pnpm ci             # lint / 类型 / 单测 / 格式 / 配置校验
+pnpm e2e            # 构建 Web 后端到端测试（本地假模型 + Edge）
 ```
 
-`npm run export:web` 输出静态产物到 `dist/`；Android Release 构建走 `scripts/patch-android-*.mjs`。架构、设计规范与变更记录仅在本地维护（`docs/`、`CHANGELOG.md`），不纳入版本库。
+本机没有 pnpm 时先执行 `npm i -g pnpm@11` 或 `corepack enable`；请勿再生成/提交 `package-lock.json`。
+
+`pnpm run export:web` 输出静态产物到 `dist/`；Android Release 构建走 `scripts/patch-android-*.mjs`。架构、设计规范与变更记录仅在本地维护（`docs/`、`CHANGELOG.md`），不纳入版本库。
 
 ## 许可
 

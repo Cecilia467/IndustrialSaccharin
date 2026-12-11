@@ -10,5 +10,5 @@ ios/
 screenshots/
 docs/
 README.md
-package-lock.json
+pnpm-lock.yaml
 release/

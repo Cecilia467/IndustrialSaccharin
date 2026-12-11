@@ -17,7 +17,7 @@ function walk(dir) {
 try {
   walk(dist);
 } catch {
-  console.error('找不到 dist/，先跑 `npm run export:web`');
+  console.error('找不到 dist/，先跑 `pnpm run export:web`');
   process.exit(1);
 }
 

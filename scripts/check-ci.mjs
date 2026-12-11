@@ -20,18 +20,28 @@ for (const required of ['ubuntu-latest', 'windows-latest', 'macos-latest']) {
   if (!osList.includes(required)) problems.push(`矩阵缺少 ${required}`);
 }
 
-const qualityCommands = (quality?.steps ?? []).map((step) => step.run ?? '').join('\n');
+const qualitySteps = quality?.steps ?? [];
+const qualityCommands = qualitySteps.map((step) => step.run ?? '').join('\n');
 for (const command of [
-  'npm run lint',
-  'npm run typecheck',
-  'npm test',
-  'npm run format:check',
-  'npm run export:web',
+  'pnpm install --frozen-lockfile',
+  'pnpm run lint',
+  'pnpm run typecheck',
+  'pnpm test',
+  'pnpm run format:check',
+  'pnpm run export:web',
 ]) {
   if (!qualityCommands.includes(command)) problems.push(`quality 缺少步骤：${command}`);
 }
 
-if ((quality?.steps ?? []).some((step) => step.uses === 'actions/upload-artifact@v4') === false) {
+if (qualitySteps.some((step) => String(step.uses ?? '').startsWith('pnpm/action-setup@')) === false) {
+  problems.push('quality 没有配置 pnpm/action-setup');
+}
+
+if (/\bnpm\b/.test(qualityCommands)) {
+  problems.push('quality 仍在使用 npm，包管理器应统一为 pnpm');
+}
+
+if (qualitySteps.some((step) => step.uses === 'actions/upload-artifact@v4') === false) {
   problems.push('quality 没有上传构建产物');
 }
 

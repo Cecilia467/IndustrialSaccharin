@@ -2,7 +2,7 @@
  * 唯一色彩事实来源（Single Source of Truth）。
  * 应用只提供深色主题：黑白灰单色方案，层次靠明度、描边与留白，不靠色相。
  * 值为 HSL 三段式字符串，便于同时喂给 CSS 变量与 RN 原生色值。
- * global.css 必须与此处保持一致，`npm test` 里的 palette.test.ts 会做校验。
+ * global.css 必须与此处保持一致，`pnpm test` 里的 palette.test.ts 会做校验。
  */
 
 export type Scheme = 'dark';
