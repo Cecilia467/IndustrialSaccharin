@@ -54,16 +54,16 @@
 - 配置文件支持通过口令加密的备份功能导入导出，同时支持CSV 用量导出与单会话 Markdown 导出。
 
 ## 从源码运行
-React Native + Expo SDK 58 + TypeScript + NativeWind，Node.js 24。
+React Native + Expo SDK 58 + TypeScript + NativeWind，Node.js 24 + pnpm 11。
 
 ``` bash
-npm ci
-npm run start        # 或 npm run web
-npm run ci           # lint / 类型 / 单测 / 格式 / 配置校验
-npm run e2e          # 构建 Web 后端到端测试
+pnpm install
+pnpm start           # 或 pnpm web
+pnpm ci              # lint / 类型 / 单测 / 格式 / 配置校验
+pnpm e2e             # 构建 Web 后端到端测试
 ```
 
-使用 ```npm run export:web``` 输出静态产物到 ```dist/```
+使用 ```pnpm run export:web``` 输出静态产物到 ```dist/```
 
 Android Release 构建请使用 ```scripts/patch-android-*.mjs```。
 
