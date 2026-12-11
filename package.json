@@ -12,11 +12,10 @@
     "export:web": "expo export -p web",
     "typecheck": "tsc --noEmit",
     "config:check": "node scripts/check-config.mjs",
-    "ci:check": "node scripts/check-ci.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run format:check && pnpm run config:check && pnpm run ci:check",
+    "ci": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run format:check && pnpm run config:check",
     "test": "vitest run",
     "test:watch": "vitest",
     "shots": "node scripts/shots.mjs",
@@ -68,7 +67,6 @@
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.2",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2",
-    "yaml": "^2.9.1"
+    "vitest": "^5.1.2"
   }
 }

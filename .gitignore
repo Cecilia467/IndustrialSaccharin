@@ -7,8 +7,9 @@ web-build/
 .expo-home/
 .expo-shared/
 
-# 包管理器锁文件（统一使用 pnpm，npm 锁文件不入库）
+# 包管理器锁文件（统一使用 pnpm，锁文件仅本地生成，不入库）
 package-lock.json
+pnpm-lock.yaml
 
 # 原生工程（由 expo prebuild 按需生成，不入库）
 android/
