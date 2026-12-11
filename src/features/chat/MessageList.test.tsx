@@ -124,6 +124,21 @@ describe('MessageList initial positioning', () => {
     expect(harness.scrollToOffset).toHaveBeenLastCalledWith({ offset: 1000, animated: false });
   });
 
+  it('does not lose bottom stickiness when resize reports a stale offset first', () => {
+    const props = renderList();
+    props.onLayout(layoutEvent);
+    props.onContentSizeChange(320, 1000);
+    props.onScrollBeginDrag();
+    props.onScroll(scrollEvent(600, 1000));
+    harness.scrollToOffset.mockClear();
+
+    // Content grows while the native list still reports the previous offset.
+    props.onScroll(scrollEvent(600, 1400));
+    expect(harness.scrollToOffset).not.toHaveBeenCalled();
+    props.onContentSizeChange(320, 1400);
+    expect(harness.scrollToOffset).toHaveBeenLastCalledWith({ offset: 1000, animated: false });
+  });
+
   it('keeps search focused on its target through later layout and content changes', () => {
     const props = renderList('m20');
     props.onLayout(layoutEvent);

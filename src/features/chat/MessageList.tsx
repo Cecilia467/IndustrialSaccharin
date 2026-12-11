@@ -48,8 +48,13 @@ export function MessageList({
   // 只有用户主动滚动后才按滚动位置取消贴底，初始布局/程序滚动不代表用户在翻历史。
   const hasInteracted = useRef(false);
   const stickToBottom = useRef(focusIndex < 0);
+  // Native may emit an onScroll for a programmatic scroll after content/layout callbacks.
+  // Keep that stale event from being interpreted as the user leaving the bottom.
+  const programmaticTargetRef = useRef<number | null>(null);
   const handleScrollIntent = useCallback(() => {
     hasInteracted.current = true;
+    // A real gesture takes precedence over any in-flight programmatic correction.
+    programmaticTargetRef.current = null;
   }, []);
   const [visibleCount, setVisibleCount] = useState(() =>
     focusIndex >= 0 ? Math.max(PAGE_SIZE, messages.length - focusIndex + 5) : PAGE_SIZE,
@@ -65,10 +70,9 @@ export function MessageList({
   const scrollToBottom = useCallback(() => {
     if (!stickToBottom.current || heightRef.current <= 0 || viewportHeightRef.current <= 0) return;
     // scrollToEnd 会用尚未测量消息的平均高度估算末尾；直接使用内容高度并随测量更新修正。
-    listRef.current?.scrollToOffset({
-      offset: Math.max(0, heightRef.current - viewportHeightRef.current),
-      animated: false,
-    });
+    const offset = Math.max(0, heightRef.current - viewportHeightRef.current);
+    programmaticTargetRef.current = offset;
+    listRef.current?.scrollToOffset({ offset, animated: false });
   }, []);
 
   // 关掉分页时一次性给出全部消息（小会话无所谓，大会话会慢，设置里写明了）
@@ -86,6 +90,19 @@ export function MessageList({
       const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
       offsetRef.current = contentOffset.y;
       if (!hasInteracted.current) return;
+      if (programmaticTargetRef.current !== null) {
+        if (Math.abs(contentOffset.y - programmaticTargetRef.current) < 1) {
+          programmaticTargetRef.current = null;
+        }
+        return;
+      }
+      // A resize can report the old offset before onContentSizeChange/onLayout runs.
+      if (
+        stickToBottom.current &&
+        (contentSize.height !== heightRef.current || layoutMeasurement.height !== viewportHeightRef.current)
+      ) {
+        return;
+      }
       const distance = contentSize.height - (contentOffset.y + layoutMeasurement.height);
       stickToBottom.current = distance < BOTTOM_THRESHOLD;
 
@@ -104,10 +121,9 @@ export function MessageList({
 
       if (pending) {
         pendingAdjust.current = null;
-        listRef.current?.scrollToOffset({
-          offset: pending.offset + (height - pending.height),
-          animated: false,
-        });
+        const offset = pending.offset + (height - pending.height);
+        programmaticTargetRef.current = offset;
+        listRef.current?.scrollToOffset({ offset, animated: false });
         return;
       }
 
