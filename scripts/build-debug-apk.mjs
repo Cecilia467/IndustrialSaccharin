@@ -1,0 +1,254 @@
+/**
+ * 打两个「可独立安装、不依赖 Metro」的 debug 测试包：
+ *   - arm64-v8a
+ *   - universal（armeabi-v7a / arm64-v8a / x86 / x86_64）
+ *
+ * 为什么不在项目目录直接 `gradlew assembleDebug`：
+ * Windows 的 260 字符路径上限 + pnpm 的 `.pnpm/<pkg>@<hash>` 深路径，会让
+ * react-native-worklets 等模块的 CMake 生成物路径越界，出现
+ * `manifest 'build.ninja' still dirty after 100 tries`。这里把源码复制到
+ * 短路径、用 hoisted 依赖布局构建，再把产物拷回 `release/`。
+ *
+ * 用法（在项目根目录）：
+ *   pnpm run build:debug
+ *   pnpm run build:debug -- --clean  # 清空临时工程后重建
+ *
+ * 环境变量：
+ *   PIS_BUILD_ROOT  临时构建目录，默认 <项目盘符>:\\b，不能带空格
+ *
+ * 构建结束（无论成功失败）会执行 `gradlew --stop` 结束 Gradle daemon，
+ * 避免常驻的 Java 构建进程占用内存。
+ */
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const buildRoot = process.env.PIS_BUILD_ROOT ?? `${path.parse(root).root}b`;
+const clean = process.argv.includes('--clean');
+
+const SOURCE_FILES = [
+  'App.tsx',
+  'index.ts',
+  'app.json',
+  'eas.json',
+  'package.json',
+  'pnpm-lock.yaml',
+  'tsconfig.json',
+  'babel.config.js',
+  'metro.config.js',
+  'tailwind.config.js',
+  'global.css',
+  'nativewind-env.d.ts',
+  '.prettierrc',
+  '.prettierignore',
+];
+const SOURCE_DIRS = ['src', 'scripts'];
+
+function run(command, args, cwd = buildRoot) {
+  console.log(`\n$ ${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, {
+    cwd,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(' ')} 失败（exit ${result.status}）`);
+  }
+}
+
+function runResult(command, args, cwd = buildRoot) {
+  console.log(`\n$ ${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, {
+    cwd,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+  return result.status ?? 1;
+}
+
+function copySource() {
+  mkdirSync(buildRoot, { recursive: true });
+  for (const file of SOURCE_FILES) {
+    const from = path.join(root, file);
+    if (existsSync(from)) copyFileSync(from, path.join(buildRoot, file));
+  }
+  for (const dir of SOURCE_DIRS) {
+    const from = path.join(root, dir);
+    if (existsSync(from)) cpSync(from, path.join(buildRoot, dir), { recursive: true, force: true });
+  }
+
+  // android/ 里带着 build 中间产物，只复制源码和工程配置
+  const skip = ['/android/build', '/android/app/build', '/android/.gradle', '/android/app/.cxx'];
+  cpSync(path.join(root, 'android'), path.join(buildRoot, 'android'), {
+    recursive: true,
+    force: true,
+    filter: (source) => {
+      const normalized = source.replaceAll('\\', '/');
+      return !skip.some((part) => normalized.endsWith(part) || normalized.includes(`${part}/`));
+    },
+  });
+}
+
+function patchJavaHome() {
+  const file = path.join(buildRoot, 'android', 'gradle.properties');
+  if (!existsSync(file)) return;
+  let text = readFileSync(file, 'utf8');
+  if (process.env.JAVA_HOME) {
+    const javaHome = process.env.JAVA_HOME.replaceAll('\\', '/');
+    text = text.replace(/^org\.gradle\.java\.home=.*$/m, `org.gradle.java.home=${javaHome}`);
+  } else {
+    text = text.replace(/^org\.gradle\.java\.home=.*\r?\n?/m, '');
+  }
+  writeFileSync(file, text);
+}
+
+function shrinkAppCmakeStaging() {
+  const file = path.join(buildRoot, 'android', 'app', 'build.gradle');
+  let text = readFileSync(file, 'utf8');
+  text = text.replace(/buildStagingDirectory\s+["']C:\/cm["']/, 'buildStagingDirectory "C:/c"');
+  writeFileSync(file, text);
+}
+
+function addStandaloneBuildType() {
+  const file = path.join(buildRoot, 'android', 'app', 'build.gradle');
+  let text = readFileSync(file, 'utf8');
+  if (text.includes('PIS_STANDALONE_DEBUG')) return;
+  const anchor = `    buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }\n`;
+  if (!text.includes(anchor)) {
+    throw new Error('android/app/build.gradle 结构不符合预期，无法加入 standalone 构建类型');
+  }
+  text = text.replace(
+    anchor,
+    `${anchor}        // PIS_STANDALONE_DEBUG：debug 签名 + 内置 JS bundle + 关闭 dev support\n        standalone {\n            initWith debug\n            signingConfig signingConfigs.debug\n            matchingFallbacks = ['debug', 'release']\n        }\n`,
+  );
+  writeFileSync(file, text);
+}
+
+function forceDevSupportOff() {
+  const file = path.join(
+    buildRoot,
+    'android',
+    'app',
+    'src',
+    'main',
+    'java',
+    'cn',
+    'yamakiri',
+    'pis',
+    'MainApplication.kt',
+  );
+  if (!existsSync(file)) throw new Error(`找不到 ${file}`);
+  let text = readFileSync(file, 'utf8');
+  if (text.includes('useDevSupport = false')) return;
+  const anchor = `      packageList =
+        PackageList(this).packages.apply {
+          // Packages that cannot be autolinked yet can be added manually here, for example:
+          // add(MyReactNativePackage())
+        }`;
+  if (!text.includes(anchor)) {
+    throw new Error('MainApplication.kt 结构不符合预期，无法关闭 dev support');
+  }
+  text = text.replace(
+    anchor,
+    `${anchor},
+      useDevSupport = false`,
+  );
+  writeFileSync(file, text);
+}
+
+function sha256(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex');
+}
+
+function copyApk(name) {
+  const from = path.join(
+    buildRoot,
+    'android',
+    'app',
+    'build',
+    'outputs',
+    'apk',
+    'standalone',
+    'app-standalone.apk',
+  );
+  if (!existsSync(from)) throw new Error(`没有找到构建产物：${from}`);
+  const to = path.join(root, 'release', name);
+  mkdirSync(path.dirname(to), { recursive: true });
+  copyFileSync(from, to);
+  const size = (statSync(to).size / 1024 / 1024).toFixed(1);
+  console.log(`\n✓ ${to}（${size} MB，sha256 ${sha256(to).slice(0, 16)}…）`);
+}
+
+/** 构建结束主动停掉 Gradle daemon：它们常驻会占用 1–2 GB 内存 */
+function stopBuildProcesses() {
+  const androidDir = path.join(buildRoot, 'android');
+  const gradlew = path.join(androidDir, 'gradlew.bat');
+  if (!existsSync(gradlew)) return;
+  console.log('\n$ gradlew --stop（结束 Gradle daemon，释放内存）');
+  const result = spawnSync(gradlew, ['--stop'], {
+    cwd: androidDir,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    timeout: 60_000,
+  });
+  if (result.error) console.warn(`未能结束 Gradle daemon：${result.error.message}`);
+}
+
+try {
+  if (clean && existsSync(buildRoot)) {
+    console.log(`清理临时构建目录 ${buildRoot}`);
+    rmSync(buildRoot, { recursive: true, force: true });
+  }
+  console.log(`源码 → ${buildRoot}`);
+  copySource();
+
+  const installArgs = [
+    'install',
+    '--no-frozen-lockfile',
+    '--config.node-linker=hoisted',
+    '--config.confirmModulesPurge=false',
+  ];
+  if (
+    runResult('pnpm', [...installArgs, '--offline']) !== 0 &&
+    runResult('pnpm', [...installArgs, '--prefer-offline', '--registry=https://registry.npmmirror.com']) !== 0
+  ) {
+    throw new Error('pnpm install 失败');
+  }
+
+  patchJavaHome();
+  run('node', ['scripts/patch-android-staging.mjs']);
+  run('node', ['scripts/patch-android-splash.mjs']);
+  shrinkAppCmakeStaging();
+  addStandaloneBuildType();
+  forceDevSupportOff();
+
+  const androidDir = path.join(buildRoot, 'android');
+  const gradlew = path.join(androidDir, 'gradlew.bat');
+
+  // 1) arm64
+  run(gradlew, ['assembleStandalone', '-PreactNativeArchitectures=arm64-v8a', '--console=plain'], androidDir);
+  copyApk('工业糖精-debug-arm64-v8a.apk');
+
+  // 2) universal
+  run(
+    gradlew,
+    ['assembleStandalone', '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64', '--console=plain'],
+    androidDir,
+  );
+  copyApk('工业糖精-debug-universal.apk');
+
+  console.log('\n全部完成。debug 包已内置 JS bundle，可直接安装运行，不需要 Metro。');
+} finally {
+  stopBuildProcesses();
+}

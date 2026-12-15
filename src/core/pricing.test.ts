@@ -1,59 +1,69 @@
 import { describe, expect, it } from 'vitest';
 
 import type { UsageEntry } from './types';
-import { DEFAULT_PRICING, estimateCost, estimateCostBuckets, formatUsd, resolvePrice } from './pricing';
+import { estimateCost, estimateCostBuckets, formatUsd } from './pricing';
 
 function entry(partial: Partial<UsageEntry> & { tokens: number }): UsageEntry {
   return { id: `u_${Math.random()}`, at: 0, model: 'unknown', ...partial };
 }
 
-describe('resolvePrice', () => {
-  it('精确匹配与大小写不敏感', () => {
-    expect(resolvePrice('gpt-4o-mini')).toEqual({ input: 0.15, output: 0.6 });
-    expect(resolvePrice('GPT-4O')).toEqual({ input: 2.5, output: 10 });
-  });
-
-  it('按模型族兜底', () => {
-    expect(resolvePrice('claude-sonnet-4-5-20250929')).toEqual({ input: 3, output: 15 });
-    expect(resolvePrice('deepseek-chat-v3')).toEqual(DEFAULT_PRICING['deepseek-chat']);
-  });
-
-  it('未知模型返回 null', () => {
-    expect(resolvePrice('some-local-model')).toBeNull();
-    expect(resolvePrice('')).toBeNull();
-  });
-});
+const GPT_4O_MINI = { input: 0.15, output: 0.6 };
 
 describe('estimateCost', () => {
   it('按输入 / 输出分别计价', () => {
-    const cost = estimateCost([
-      entry({ model: 'gpt-4o-mini', tokens: 2_000_000, inputTokens: 1_000_000, outputTokens: 1_000_000 }),
-    ]);
+    const cost = estimateCost(
+      [
+        entry({
+          model: 'gpt-4o-mini',
+          tokens: 2_000_000,
+          inputTokens: 1_000_000,
+          outputTokens: 1_000_000,
+        }),
+      ],
+      { 'gpt-4o-mini': GPT_4O_MINI },
+    );
     expect(cost.usd).toBeCloseTo(0.75, 6);
     expect(cost.unpricedTokens).toBe(0);
   });
 
-  it('未知模型只计入未定价 token', () => {
+  it('没有填写单价的模型不产生花费', () => {
     const cost = estimateCost([entry({ model: 'mystery', tokens: 1000 })]);
     expect(cost.usd).toBe(0);
     expect(cost.unpricedTokens).toBe(1000);
   });
 
-  it('自定义单价优先于内置价目表', () => {
-    const cost = estimateCost([entry({ model: 'gpt-4o-mini', tokens: 1_000_000, inputTokens: 1_000_000 })], {
-      'gpt-4o-mini': { input: 10, output: 10 },
-    });
+  it('不再套用任何内置价目表', () => {
+    // gpt-4o 这类常见模型也必须由用户自己填单价，否则不计价
+    const cost = estimateCost([entry({ model: 'gpt-4o', tokens: 1_000_000, inputTokens: 1_000_000 })]);
+    expect(cost.usd).toBe(0);
+    expect(cost.unpricedTokens).toBe(1_000_000);
+  });
+
+  it('用户填写的单价按模型名精确匹配', () => {
+    const cost = estimateCost(
+      [
+        entry({ model: 'gpt-4o-mini', tokens: 1_000_000, inputTokens: 1_000_000 }),
+        entry({ model: 'GPT-4O-MINI', tokens: 1_000_000, inputTokens: 1_000_000 }),
+      ],
+      { 'gpt-4o-mini': { input: 10, output: 10 } },
+    );
+    // 只有大小写完全一致的模型使用该单价
     expect(cost.usd).toBeCloseTo(10, 6);
+    expect(cost.unpricedTokens).toBe(1_000_000);
   });
 
   it('缺少拆分时按 6:4 估算', () => {
-    const cost = estimateCost([entry({ model: 'gpt-4o-mini', tokens: 1_000_000 })]);
+    const cost = estimateCost([entry({ model: 'gpt-4o-mini', tokens: 1_000_000 })], {
+      'gpt-4o-mini': GPT_4O_MINI,
+    });
     // 600k * 0.15 + 400k * 0.6 = 0.09 + 0.24
     expect(cost.usd).toBeCloseTo(0.33, 6);
   });
 
   it('0 token 的流水直接跳过', () => {
-    const cost = estimateCost([entry({ model: 'gpt-4o-mini', tokens: 0 })]);
+    const cost = estimateCost([entry({ model: 'gpt-4o-mini', tokens: 0 })], {
+      'gpt-4o-mini': GPT_4O_MINI,
+    });
     expect(cost.usd).toBe(0);
     expect(cost.pricedTokens + cost.unpricedTokens).toBe(0);
   });
@@ -69,7 +79,7 @@ describe('estimateCostBuckets', () => {
         entry({ model: 'gpt-4o-mini', tokens: 1_000_000, inputTokens: 1_000_000, at: now - 3 * DAY }),
         entry({ model: 'gpt-4o-mini', tokens: 1_000_000, inputTokens: 1_000_000, at: now - 30 * DAY }),
       ],
-      {},
+      { 'gpt-4o-mini': GPT_4O_MINI },
       now,
     );
     expect(buckets.today.usd).toBeCloseTo(0.15, 6);

@@ -296,11 +296,6 @@ export function useChatTurn(conversationId: string) {
       };
       append(userMessage);
 
-      if (!currentConversation.title.startsWith('与') || currentConversation.messages.length <= 1) {
-        const title = content.length > 22 ? `${content.slice(0, 22)}…` : content;
-        useAppStore.getState().renameConversation(conversationId, title);
-      }
-
       const temperature = agent?.temperature ?? 0.8;
       dispatch({ type: 'send', mode: currentConversation.mode, userMessageId: userMessage.id, temperature });
 

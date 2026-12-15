@@ -67,7 +67,7 @@ interface AppState {
   capabilities: Capabilities;
   /** 独立用量流水，清空对话不受影响 */
   usageLog: UsageEntry[];
-  /** 用户自定义的模型单价（美元 / 百万 token），覆盖内置表 */
+  /** 用户填写的模型单价（美元 / 百万 token）；没有内置表，未填写的模型不计价 */
   priceOverrides: Record<string, ModelPrice>;
 
   setHydrated: (value: boolean) => void;

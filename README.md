@@ -65,6 +65,16 @@ pnpm e2e             # 构建 Web 后端到端测试
 
 使用 ```pnpm run export:web``` 输出静态产物到 ```dist/```
 
+打可独立安装的 debug 测试包（内置 JS，不依赖 Metro）：
+
+``` bash
+pnpm run build:debug
+```
+
+产物为 `release/工业糖精-debug-arm64-v8a.apk` 与 `release/工业糖精-debug-universal.apk`。
+Windows 下 pnpm 深路径会触到 260 字符上限，脚本会自动复制到短路径、用 hoisted 依赖布局构建。
+构建结束（无论成功失败）会自动执行 `gradlew --stop` 结束 Gradle daemon，避免常驻构建进程占用内存。
+
 Android Release 构建请使用 ```scripts/patch-android-*.mjs```。
 
 ## 许可

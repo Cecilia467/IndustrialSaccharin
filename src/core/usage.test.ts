@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { UsageEntry } from './types';
-import { formatTokens, summarizeUsage, trimUsageLog } from './usage';
+import type { Message, UsageEntry } from './types';
+import { formatTokens, sumConversationTokens, summarizeUsage, trimUsageLog } from './usage';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-12-07T12:00:00+08:00').getTime();
@@ -12,6 +12,18 @@ function entry(partial: Partial<UsageEntry> & { at: number }): UsageEntry {
     model: 'mock',
     tokens: 0,
     ...partial,
+  };
+}
+
+function reply(tokens?: number): Message {
+  return {
+    id: `m_${Math.random().toString(36).slice(2, 8)}`,
+    conversationId: 'c1',
+    role: 'assistant',
+    content: '',
+    createdAt: 0,
+    status: 'done',
+    meta: tokens == null ? undefined : { mode: 'auto', tokens },
   };
 }
 
@@ -119,5 +131,15 @@ describe('formatTokens', () => {
     expect(formatTokens(999)).toBe('999');
     expect(formatTokens(1234)).toBe('1.2k');
     expect(formatTokens(2_500_000)).toBe('2.50M');
+  });
+});
+
+describe('sumConversationTokens', () => {
+  it('汇总每条回复的 token，跳过没有 meta 的消息', () => {
+    expect(sumConversationTokens([reply(30), reply(), reply(20)])).toBe(50);
+  });
+
+  it('空对话为 0', () => {
+    expect(sumConversationTokens([])).toBe(0);
   });
 });

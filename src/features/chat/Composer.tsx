@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, TextInput, View } from 'react-native';
 import { ArrowUp, ImagePlus, Square, X } from '@/components/icons';
 
 import type { DriveMode, ProviderConfig } from '@/core/types';
+import { formatTokens } from '@/core/usage';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { pickChatImage } from './pickChatImage';
@@ -13,6 +14,8 @@ import { useT } from '@/i18n';
 export interface ComposerProps {
   mode: DriveMode;
   provider: ProviderConfig | null;
+  /** 本对话累计已用 token（输入 + 输出） */
+  totalTokens: number;
   disabled: boolean;
   streaming: boolean;
   onSend: (text: string, images?: string[]) => void;
@@ -20,7 +23,15 @@ export interface ComposerProps {
 }
 
 /** 输入区：自动模式直接发送，辅助模式发送后进入导演面板 */
-export function Composer({ mode, provider, disabled, streaming, onSend, onStop }: ComposerProps) {
+export function Composer({
+  mode,
+  provider,
+  totalTokens,
+  disabled,
+  streaming,
+  onSend,
+  onStop,
+}: ComposerProps) {
   const { colors } = useTheme();
   const sendKey = useAppStore((state) => state.sendKey);
   const t = useT();
@@ -150,9 +161,12 @@ export function Composer({ mode, provider, disabled, streaming, onSend, onStop }
         )}
       </View>
 
-      <View className="mt-1.5 min-h-4 flex-row items-center px-1">
-        <Text variant="caption" numberOfLines={1} className="shrink">
+      <View className="mt-1.5 min-h-4 flex-row items-center justify-between gap-2 px-1">
+        <Text variant="caption" numberOfLines={1} className="shrink flex-1">
           {provider ? provider.label : t('chat.composer.noProvider')}
+        </Text>
+        <Text variant="caption" numberOfLines={1} testID="chat-total-tokens">
+          {t('chat.composer.totalTokens', { tokens: formatTokens(totalTokens) })}
         </Text>
       </View>
     </View>

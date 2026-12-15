@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Gauge } from '@/components/icons';
 
 import { usageToCsv } from '@/core/csv';
-import { estimateCostBuckets, formatUsd, resolvePrice } from '@/core/pricing';
+import { estimateCostBuckets, formatUsd } from '@/core/pricing';
 import { formatCacheRate, formatTokens, summarizeUsage } from '@/core/usage';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -56,11 +56,8 @@ export function UsageSettingsScreen({ navigation }: Props) {
                   <View key={item.label} className="flex-1 gap-1 rounded-sm bg-secondary px-2 py-2">
                     <Text variant="caption">{item.label}</Text>
                     <Text variant="label">{formatTokens(item.bucket.tokens)} tok</Text>
-                    <Text variant="caption">
-                      {t('settings.usage.replies', { count: item.bucket.messages })}
-                    </Text>
                     {rate ? <Text variant="caption">{t('settings.usage.cacheRate', { rate })}</Text> : null}
-                    {showCost ? (
+                    {showCost && item.usd > 0 ? (
                       <Text variant="caption" className="text-foreground">
                         ≈ {formatUsd(item.usd)}
                       </Text>
@@ -139,7 +136,7 @@ export function UsageSettingsScreen({ navigation }: Props) {
                     const models = [...new Set(usageLog.map((entry) => entry.model))].filter(Boolean);
                     const drafts: Record<string, { input: string; output: string }> = {};
                     for (const model of models) {
-                      const price = priceOverrides[model] ?? resolvePrice(model);
+                      const price = priceOverrides[model];
                       drafts[model] = {
                         input: price ? String(price.input) : '',
                         output: price ? String(price.output) : '',

@@ -9,6 +9,12 @@
  * 所有组件只允许引用语义 token，不允许在组件内写死颜色。
  */
 @layer base {
+  /* Web 首屏：CSS 先于 JS 生效，避免加载期间出现白色兜底 */
+  html,
+  body {
+    background-color: hsl(var(--background));
+  }
+
   :root {
     --background: 0 0% 7%;
     --foreground: 0 0% 96%;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +19,7 @@ import {
 import { conversationToMarkdown } from '@/core/backup';
 import { saveTextFile, timestampedName } from '@/services/backupFiles';
 import type { DriveMode, Message } from '@/core/types';
+import { sumConversationTokens } from '@/core/usage';
 import { phaseHint } from '@/core/turn';
 import { driveModeMeta } from '@/core/mode';
 import { Avatar } from '@/components/ui/avatar';
@@ -69,6 +70,13 @@ export function ChatScreen({ route, navigation }: Props) {
   const keyboard = useKeyboardInset(safeInsets.bottom);
   const t = useT();
   const turn = useChatTurn(conversationId);
+
+  // 本对话累计 token：直接汇总每条回复记录的输入 + 输出，
+  // 与气泡上的单条统计同源，清空用量账本也不会影响这里
+  const usedTokens = useMemo(
+    () => sumConversationTokens(conversation?.messages ?? []),
+    [conversation?.messages],
+  );
 
   // 打开会话或收到新消息时标记已读
   useEffect(() => {
@@ -283,6 +291,7 @@ export function ChatScreen({ route, navigation }: Props) {
                 <Composer
                   mode={conversation.mode}
                   provider={turn.provider}
+                  totalTokens={usedTokens}
                   disabled={phase.kind !== 'idle'}
                   streaming={turn.isStreaming}
                   onSend={turn.send}

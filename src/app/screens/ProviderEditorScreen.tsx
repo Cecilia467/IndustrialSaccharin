@@ -225,9 +225,6 @@ export function ProviderEditorScreen({ route, navigation }: Props) {
                 autoCorrect={false}
                 testID="provider-model"
               />
-              {/bigmodel\.(cn|io)|zhipu/i.test(baseUrl) || /glm-.*flash/i.test(model) ? (
-                <Text variant="caption">{t('provider.glmFreeHint')}</Text>
-              ) : null}
             </Field>
           </View>
 

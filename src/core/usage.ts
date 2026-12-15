@@ -1,4 +1,4 @@
-import type { UsageEntry } from './types';
+import type { Message, UsageEntry } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -168,6 +168,14 @@ export function summarizeUsage(entries: UsageEntry[], now = Date.now()): UsageSu
 /** 只保留最近 N 条，避免账本无限增长 */
 export function trimUsageLog(entries: UsageEntry[], limit = 2000): UsageEntry[] {
   return entries.length <= limit ? entries : entries.slice(entries.length - limit);
+}
+
+/**
+ * 一段对话累计已用 token：汇总每条回复的 meta.tokens（输入 + 输出）。
+ * 与气泡上的单条统计同源；用量账本被清空也不影响这里。
+ */
+export function sumConversationTokens(messages: Message[]): number {
+  return messages.reduce((sum, message) => sum + (message.meta?.tokens ?? 0), 0);
 }
 
 /** 紧凑展示：1234 → 1.2k */
