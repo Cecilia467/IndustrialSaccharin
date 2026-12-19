@@ -11,10 +11,8 @@
  *
  * 用法（在项目根目录）：
  *   pnpm run build:debug
- *   pnpm run build:debug -- --clean  # 清空临时工程后重建
- *
- * 环境变量：
- *   PIS_BUILD_ROOT  临时构建目录，默认 <项目盘符>:\\b，不能带空格
+ * 每次在 <项目盘符>:\\Build 下新建独立临时工程，包含 CMake 中间文件。
+ * PIS_BUILD_ROOT 可指定 Build 内的父目录；不会清空已有目录。
  *
  * 构建结束（无论成功失败）会执行 `gradlew --stop` 结束 Gradle daemon，
  * 避免常驻的 Java 构建进程占用内存。
@@ -26,7 +24,9 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -34,8 +34,18 @@ import {
 import path from 'node:path';
 
 const root = process.cwd();
-const buildRoot = process.env.PIS_BUILD_ROOT ?? `${path.parse(root).root}b`;
-const clean = process.argv.includes('--clean');
+const buildDir = path.join(path.parse(root).root, 'Build');
+const parent = path.resolve(process.env.PIS_BUILD_ROOT ?? buildDir);
+function checkParent(dir) {
+  const relative = path.relative(buildDir, dir);
+  if (/\s/.test(dir) || relative.startsWith('..') || path.isAbsolute(relative)) {
+    throw new Error(`临时构建目录必须在 ${buildDir} 内且不含空格：${dir}`);
+  }
+}
+checkParent(parent);
+mkdirSync(parent, { recursive: true });
+checkParent(realpathSync.native(parent));
+const buildRoot = mkdtempSync(path.join(parent, 'pis-'));
 
 const SOURCE_FILES = [
   'App.tsx',
@@ -78,7 +88,6 @@ function runResult(command, args, cwd = buildRoot) {
 }
 
 function copySource() {
-  mkdirSync(buildRoot, { recursive: true });
   for (const file of SOURCE_FILES) {
     const from = path.join(root, file);
     if (existsSync(from)) copyFileSync(from, path.join(buildRoot, file));
@@ -110,13 +119,6 @@ function patchJavaHome() {
   } else {
     text = text.replace(/^org\.gradle\.java\.home=.*\r?\n?/m, '');
   }
-  writeFileSync(file, text);
-}
-
-function shrinkAppCmakeStaging() {
-  const file = path.join(buildRoot, 'android', 'app', 'build.gradle');
-  let text = readFileSync(file, 'utf8');
-  text = text.replace(/buildStagingDirectory\s+["']C:\/cm["']/, 'buildStagingDirectory "C:/c"');
   writeFileSync(file, text);
 }
 
@@ -206,10 +208,6 @@ function stopBuildProcesses() {
 }
 
 try {
-  if (clean && existsSync(buildRoot)) {
-    console.log(`清理临时构建目录 ${buildRoot}`);
-    rmSync(buildRoot, { recursive: true, force: true });
-  }
   console.log(`源码 → ${buildRoot}`);
   copySource();
 
@@ -227,9 +225,9 @@ try {
   }
 
   patchJavaHome();
+  process.env.PIS_CMAKE_STAGING = path.join(buildRoot, 'c');
   run('node', ['scripts/patch-android-staging.mjs']);
   run('node', ['scripts/patch-android-splash.mjs']);
-  shrinkAppCmakeStaging();
   addStandaloneBuildType();
   forceDevSupportOff();
 
@@ -250,5 +248,13 @@ try {
 
   console.log('\n全部完成。debug 包已内置 JS bundle，可直接安装运行，不需要 Metro。');
 } finally {
-  stopBuildProcesses();
+  try {
+    stopBuildProcesses();
+  } finally {
+    if (path.relative(buildRoot, realpathSync.native(buildRoot)) !== '') {
+      throw new Error(`临时目录指向已改变，拒绝清理：${buildRoot}`);
+    }
+    rmSync(buildRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+    console.log(`已清理临时目录：${buildRoot}`);
+  }
 }

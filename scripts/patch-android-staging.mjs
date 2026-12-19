@@ -10,11 +10,13 @@
  *
  * 用法：npx expo prebuild -p android --no-install && node scripts/patch-android-staging.mjs
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join, parse } from 'node:path';
 
-const STAGING_DIR = process.env.PIS_CMAKE_STAGING ?? 'C:/cm';
 const root = process.cwd();
+const STAGING_DIR = (
+  process.env.PIS_CMAKE_STAGING ?? join(parse(root).root, 'Build', 'pis-cmake')
+).replaceAll('\\', '/');
 const buildGradle = join(root, 'android', 'app', 'build.gradle');
 const manifest = join(process.cwd(), 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 
@@ -26,7 +28,7 @@ if (!existsSync(buildGradle)) {
 let gradle = readFileSync(buildGradle, 'utf8');
 
 if (gradle.includes('buildStagingDirectory')) {
-  console.log('buildStagingDirectory 已存在，跳过');
+  gradle = gradle.replace(/buildStagingDirectory\s+["'][^"']+["']/, `buildStagingDirectory "${STAGING_DIR}"`);
 } else {
   const anchor = "    namespace '";
   const index = gradle.indexOf(anchor);
@@ -45,9 +47,18 @@ if (gradle.includes('buildStagingDirectory')) {
     '    }',
   ].join('\n');
   gradle = `${gradle.slice(0, lineEnd)}\n${block}\n${gradle.slice(lineEnd + 1)}`;
-  writeFileSync(buildGradle, gradle, 'utf8');
-  console.log(`已写入 buildStagingDirectory = ${STAGING_DIR}`);
 }
+// 让 CMake 在 Ninja 触及 Windows 路径上限前，先将 codegen 的深层目录名替换为哈希。
+if (!gradle.includes('CMAKE_OBJECT_PATH_MAX')) {
+  const anchor = '    defaultConfig {';
+  if (!gradle.includes(anchor)) throw new Error('找不到 Android defaultConfig');
+  gradle = gradle.replace(
+    anchor,
+    `${anchor}\n        externalNativeBuild {\n            cmake {\n                arguments "-DCMAKE_OBJECT_PATH_MAX=230"\n            }\n        }`,
+  );
+}
+writeFileSync(buildGradle, gradle, 'utf8');
+console.log(`已写入 buildStagingDirectory = ${STAGING_DIR}`);
 
 if (existsSync(manifest)) {
   const xml = readFileSync(manifest, 'utf8');
@@ -67,24 +78,15 @@ const thirdParty = [
 for (const rel of thirdParty) {
   const file = join(root, rel);
   if (!existsSync(file)) continue;
-  let text = readFileSync(file, 'utf8');
-  if (text.includes('buildStagingDirectory')) {
-    console.log(`${rel}: 已有 buildStagingDirectory，跳过`);
-    continue;
-  }
-  const anchor = '    externalNativeBuild {\n        cmake {\n            path = file("CMakeLists.txt")';
-  const index = text.indexOf(anchor);
-  if (index < 0) {
-    console.warn(`警告：${rel} 结构不符合预期，未注入 staging`);
-    continue;
-  }
-  const injected = anchor.replace(
-    'path = file("CMakeLists.txt")',
-    'path = file("CMakeLists.txt")\n            // Windows 260 字符路径上限：staging 挪到短路径（patch-android-staging 注入）\n            buildStagingDirectory = file("C:/cm/' +
-      rel.split('/')[1] +
-      '")',
-  );
-  text = text.replace(anchor, injected);
-  writeFileSync(file, text);
+  const text = readFileSync(file, 'utf8');
+  const staging = `buildStagingDirectory = file("${STAGING_DIR}/${rel.split('/')[1]}")`;
+  const updated = text.includes('buildStagingDirectory')
+    ? text.replace(/buildStagingDirectory\s*=\s*file\("[^"]+"\)/, staging)
+    : text.replace('path = file("CMakeLists.txt")', `$&\n            ${staging}`);
+  if (!updated.includes(staging)) throw new Error(`${rel}: 无法配置 CMake 中转目录`);
+  if (updated === text) continue;
+  // pnpm 可能硬链接到共享存储，替换文件而非原地写入。
+  writeFileSync(`${file}.tmp`, updated, 'utf8');
+  renameSync(`${file}.tmp`, file);
   console.log(`${rel}: 已注入 buildStagingDirectory`);
 }
