@@ -4,6 +4,7 @@
     "slug": "industrial-saccharin",
     "scheme": "saccharin",
     "version": "202612",
+    "icon": "./src/assets/launcher/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -14,11 +15,17 @@
     },
     "android": {
       "package": "cn.yamakiri.pis",
+      "adaptiveIcon": {
+        "backgroundColor": "#121212",
+        "foregroundImage": "./src/assets/launcher/messages-square.png",
+        "monochromeImage": "./src/assets/launcher/messages-square.png"
+      },
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro",
+      "favicon": "./src/assets/launcher/icon.png",
       "output": "single",
       "name": "工业糖精 · Industrial Saccharin",
       "shortName": "工业糖精",
