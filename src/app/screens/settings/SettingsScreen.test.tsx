@@ -1,7 +1,22 @@
+import type { ComponentProps } from 'react';
+import type { ScrollView } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderText } from '@/test/render';
 import { SettingsScreen } from './SettingsScreen';
+
+const captureScrollProps = vi.hoisted(() => vi.fn<(props: ComponentProps<typeof ScrollView>) => void>());
+
+vi.mock('react-native', async () => {
+  const actual = await vi.importActual<typeof import('react-native')>('react-native');
+  return {
+    ...actual,
+    ScrollView: (props: ComponentProps<typeof ScrollView>) => {
+      captureScrollProps(props);
+      return <actual.ScrollView {...props} />;
+    },
+  };
+});
 
 vi.mock('@/app/navigation', () => ({}));
 vi.mock('@react-navigation/native', () => ({
@@ -9,6 +24,15 @@ vi.mock('@react-navigation/native', () => ({
 }));
 
 describe('SettingsScreen（设置首页）', () => {
+  it('关闭边缘回弹以免触底后的首次点击被吞掉，同时保留正常滚动', () => {
+    captureScrollProps.mockClear();
+    renderText(<SettingsScreen />, 'zh');
+
+    const props = captureScrollProps.mock.lastCall?.[0];
+    expect(props).toMatchObject({ overScrollMode: 'never', bounces: false });
+    expect(props?.scrollEnabled).not.toBe(false);
+  });
+
   it('每行只保留选项名称，没有右侧当前值与下方描述', () => {
     const text = renderText(<SettingsScreen />, 'zh');
 

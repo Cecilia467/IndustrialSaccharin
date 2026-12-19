@@ -34,7 +34,13 @@ export function SettingsScreen() {
     <Screen>
       <ScreenHeader large title={t('settings.header.title')} />
 
-      <ScrollView className="flex-1" contentContainerClassName="pb-24">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-24"
+        // 避免快速触底后，滚动容器拦截第一次点击来停止回弹。
+        bounces={false}
+        overScrollMode="never"
+      >
         <Group title={t('settings.group.chat')}>
           <Card>
             <SettingRow
