@@ -7,6 +7,7 @@ module.exports = [
     ignores: [
       'dist/**',
       'node_modules/**',
+      '.expo/**',
       '.expo-home/**',
       '.npm-cache/**',
       '.downloads/**',

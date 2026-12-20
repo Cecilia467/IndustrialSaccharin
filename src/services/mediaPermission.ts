@@ -26,6 +26,6 @@ export async function requestMediaLibraryPermission(usage: 'avatar' | 'chat'): P
     throw new Error(`浏览器拒绝了相册访问，无法${purpose}。请在浏览器站点权限中允许访问图片后重试。`);
   }
   throw new Error(
-    `需要相册权限才能${purpose}。请到系统设置 → 应用 → 工业糖精 → 照片，选择「允许完整访问」后重试。`,
+    `需要相册权限才能${purpose}。请到系统设置 → 应用 → Saccharin → 照片，选择「允许完整访问」后重试。`,
   );
 }

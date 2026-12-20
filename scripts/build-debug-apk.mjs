@@ -99,6 +99,7 @@ function copySource() {
 
   // android/ 里带着 build 中间产物，只复制源码和工程配置
   const skip = ['/android/build', '/android/app/build', '/android/.gradle', '/android/app/.cxx'];
+  if (!existsSync(path.join(root, 'android'))) return;
   cpSync(path.join(root, 'android'), path.join(buildRoot, 'android'), {
     recursive: true,
     force: true,
@@ -124,48 +125,35 @@ function patchJavaHome() {
 
 function addStandaloneBuildType() {
   const file = path.join(buildRoot, 'android', 'app', 'build.gradle');
-  let text = readFileSync(file, 'utf8');
-  if (text.includes('PIS_STANDALONE_DEBUG')) return;
+  let text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+  const { expo } = JSON.parse(readFileSync(path.join(buildRoot, 'app.json'), 'utf8'));
+  if (!text.includes(`applicationId '${expo.android.package}'`)) {
+    throw new Error('Android 包名与 app.json 不一致，请先同步本地原生工程（注意备份签名）。');
+  }
   const anchor = `    buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }\n`;
   if (!text.includes(anchor)) {
     throw new Error('android/app/build.gradle 结构不符合预期，无法加入 standalone 构建类型');
   }
   text = text.replace(
     anchor,
-    `${anchor}        // PIS_STANDALONE_DEBUG：debug 签名 + 内置 JS bundle + 关闭 dev support\n        standalone {\n            initWith debug\n            signingConfig signingConfigs.debug\n            matchingFallbacks = ['debug', 'release']\n        }\n`,
+    `${anchor}        standalone {
+            initWith debug
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug', 'release']
+        }
+`,
   );
-  writeFileSync(file, text);
+  // RN 跳过 debug 的打包，其他变体默认 --dev false。只为 standalone 内置开发版 JS，
+  // 保留 DevMenu / LogBox，且使用 debug 的清单允许连接本地 Metro。
+  text += `
+android.sourceSets.standalone.manifest.srcFile('src/debug/AndroidManifest.xml')
+afterEvaluate {
+    tasks.named('createBundleStandaloneJsAndAssets') {
+        devEnabled.set(true)
+        minifyEnabled.set(false)
+    }
 }
-
-function forceDevSupportOff() {
-  const file = path.join(
-    buildRoot,
-    'android',
-    'app',
-    'src',
-    'main',
-    'java',
-    'cn',
-    'yamakiri',
-    'pis',
-    'MainApplication.kt',
-  );
-  if (!existsSync(file)) throw new Error(`找不到 ${file}`);
-  let text = readFileSync(file, 'utf8');
-  if (text.includes('useDevSupport = false')) return;
-  const anchor = `      packageList =
-        PackageList(this).packages.apply {
-          // Packages that cannot be autolinked yet can be added manually here, for example:
-          // add(MyReactNativePackage())
-        }`;
-  if (!text.includes(anchor)) {
-    throw new Error('MainApplication.kt 结构不符合预期，无法关闭 dev support');
-  }
-  text = text.replace(
-    anchor,
-    `${anchor},
-      useDevSupport = false`,
-  );
+`;
   writeFileSync(file, text);
 }
 
@@ -224,19 +212,21 @@ try {
     throw new Error('pnpm install 失败');
   }
 
+  if (!existsSync(path.join(buildRoot, 'android'))) {
+    run('pnpm', ['exec', 'expo', 'prebuild', '-p', 'android', '--no-install']);
+  }
   patchJavaHome();
   process.env.PIS_CMAKE_STAGING = path.join(buildRoot, 'c');
   run('node', ['scripts/patch-android-staging.mjs']);
   run('node', ['scripts/patch-android-splash.mjs']);
   addStandaloneBuildType();
-  forceDevSupportOff();
 
   const androidDir = path.join(buildRoot, 'android');
   const gradlew = path.join(androidDir, 'gradlew.bat');
 
   // 1) arm64
   run(gradlew, ['assembleStandalone', '-PreactNativeArchitectures=arm64-v8a', '--console=plain'], androidDir);
-  copyApk('工业糖精-debug-arm64-v8a.apk');
+  copyApk('Saccharin-debug-arm64-v8a.apk');
 
   // 2) universal
   run(
@@ -244,7 +234,7 @@ try {
     ['assembleStandalone', '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64', '--console=plain'],
     androidDir,
   );
-  copyApk('工业糖精-debug-universal.apk');
+  copyApk('Saccharin-debug-universal.apk');
 
   console.log('\n全部完成。debug 包已内置 JS bundle，可直接安装运行，不需要 Metro。');
 } finally {

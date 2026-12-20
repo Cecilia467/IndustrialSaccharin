@@ -147,11 +147,7 @@ export function DataSettingsScreen({ navigation }: Props) {
               description={t('settings.export.desc')}
               onPress={async () => {
                 const raw = serializeBackup(backupSource());
-                await saveTextFile(
-                  timestampedName('industrial-saccharin-backup', 'json'),
-                  raw,
-                  'application/json',
-                );
+                await saveTextFile(timestampedName('saccharin-backup', 'json'), raw, 'application/json');
               }}
             />
             <Separator />
@@ -348,7 +344,7 @@ export function DataSettingsScreen({ navigation }: Props) {
                   const raw = serializeBackup(backupSource());
                   const payload = await encryptBackupAsync(raw, exportPass, setCryptoProgress);
                   await saveTextFile(
-                    timestampedName('industrial-saccharin-backup-encrypted', 'json'),
+                    timestampedName('saccharin-backup-encrypted', 'json'),
                     JSON.stringify(payload, null, 2),
                     'application/json',
                   );
@@ -549,7 +545,7 @@ export function DataSettingsScreen({ navigation }: Props) {
               variant="outline"
               onPress={async () => {
                 await saveTextFile(
-                  timestampedName('industrial-saccharin-diagnostics', 'json'),
+                  timestampedName('saccharin-diagnostics', 'json'),
                   exportDiagnostics(),
                   'application/json',
                 );

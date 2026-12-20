@@ -1,5 +1,5 @@
 {
-  "name": "industrial-saccharin",
+  "name": "saccharin",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.28.5",

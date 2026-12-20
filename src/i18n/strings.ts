@@ -317,6 +317,9 @@ const zh: Dict = {
   'error.title': '页面发生错误',
   'error.desc': '错误已记录至「设置 → 诊断日志」，可在其中清空或上报。',
   'error.retry': '重试',
+  'dev.openDebugger': '打开 React Native 调试器',
+  'dev.metroHint': '需连接 Metro，调试器将在电脑上打开。',
+  'dev.menu': 'React Native 开发菜单',
 
   'settings.providers.empty': '暂无接口',
   'settings.providers.emptyDesc': '添加 OpenAI 兼容或 Anthropic 接口后，可使用自动与辅助模式。',
@@ -891,6 +894,9 @@ const en: Dict = {
   'error.title': 'Page error',
   'error.desc': 'The error was recorded in Settings → Diagnostics, where you can clear or report it.',
   'error.retry': 'Retry',
+  'dev.openDebugger': 'Open React Native DevTools',
+  'dev.metroHint': 'Connect to Metro to open DevTools on your computer.',
+  'dev.menu': 'React Native Dev Menu',
 
   'settings.providers.empty': 'No providers yet',
   'settings.providers.emptyDesc':

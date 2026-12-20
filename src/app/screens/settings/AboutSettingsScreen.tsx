@@ -5,6 +5,7 @@ import Constants from 'expo-constants';
 import { version as reactVersion } from 'react';
 
 import { Text } from '@/components/ui/text';
+import { ReactNativeDevTools } from '@/components/react-native-dev-tools';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import { describeFrameworks, presentFrameworks, type FrameworkKey } from '@/core/framework';
@@ -55,10 +56,10 @@ export function AboutSettingsScreen({ navigation }: Props) {
       <ScrollView className="flex-1" contentContainerClassName="pb-16">
         <View className="mx-4 mt-10 items-center gap-2 rounded-lg border border-border bg-card px-6 py-10">
           <Text variant="h2" className="text-center">
-            工业糖精
+            Saccharin
           </Text>
           <Text variant="small" className="text-center text-muted-foreground">
-            Industrial Saccharin
+            糖精
           </Text>
           <View className="mt-6 h-px w-16 bg-border" />
           <Text variant="caption" className="mt-5 text-muted-foreground">
@@ -86,6 +87,9 @@ export function AboutSettingsScreen({ navigation }: Props) {
             ))}
           </View>
         ) : null}
+        <View className="mx-4 mt-6">
+          <ReactNativeDevTools />
+        </View>
       </ScrollView>
     </Screen>
   );

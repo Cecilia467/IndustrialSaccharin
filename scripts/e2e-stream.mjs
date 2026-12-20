@@ -575,7 +575,7 @@ const downloaded = readdirSync(DOWNLOAD_DIR);
 check('导出备份生成文件', downloaded.length > 0, downloaded.join(', '));
 // 备份必须带上接口配置与全部全局设置（换机不用重配）
 const backupFile = downloaded
-  .filter((file) => file.startsWith('industrial-saccharin-backup'))
+  .filter((file) => file.startsWith('saccharin-backup'))
   .sort()
   .at(-1);
 let backupJson = {};
@@ -658,7 +658,7 @@ await sleep(700);
 const homeText = await evaluate('document.body.innerText');
 check(
   '首页标题显示「聊天」',
-  homeText.includes('聊天') && !homeText.includes('工业糖精'),
+  homeText.includes('聊天') && !homeText.includes('Saccharin'),
   homeText.slice(0, 80).replace(/\n/g, ' '),
 );
 check(

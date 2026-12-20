@@ -339,7 +339,7 @@ export function ChatScreen({ route, navigation }: Props) {
                 onPress={async () => {
                   setMenuOpen(false);
                   await saveTextFile(
-                    timestampedName('industrial-saccharin', 'md'),
+                    timestampedName('saccharin', 'md'),
                     conversationToMarkdown(conversation, agent),
                     'text/markdown',
                   );

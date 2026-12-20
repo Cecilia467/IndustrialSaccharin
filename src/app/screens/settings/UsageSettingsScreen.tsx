@@ -165,7 +165,7 @@ export function UsageSettingsScreen({ navigation }: Props) {
               accessibilityRole="button"
               onPress={async () => {
                 await saveTextFile(
-                  timestampedName('industrial-saccharin-usage', 'csv'),
+                  timestampedName('saccharin-usage', 'csv'),
                   usageToCsv(usageLog),
                   'text/csv',
                 );

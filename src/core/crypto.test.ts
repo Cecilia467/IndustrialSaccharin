@@ -14,8 +14,8 @@ import {
 
 describe('base64 / utf8 helpers', () => {
   it('往返编码中文与 emoji', () => {
-    const bytes = utf8ToBytes('工业糖精 🍬');
-    expect(bytesToUtf8(bytes)).toBe('工业糖精 🍬');
+    const bytes = utf8ToBytes('糖精 🍬');
+    expect(bytesToUtf8(bytes)).toBe('糖精 🍬');
     expect(base64ToBytes(bytesToBase64(bytes))).toEqual(bytes);
   });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderText } from '@/test/render';
 import { AboutSettingsScreen } from './AboutSettingsScreen';
@@ -18,6 +18,10 @@ vi.mock('react-native', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
+    DevMenu: { show: vi.fn() },
+    TurboModuleRegistry: {
+      get: (name: string) => (name === 'DevSettings' ? { openDebugger: vi.fn() } : null),
+    },
     Platform: {
       ...(actual.Platform as Record<string, unknown>),
       OS: 'android',
@@ -29,13 +33,29 @@ vi.mock('react-native', async (importOriginal) => {
 const navigation = { goBack: () => undefined } as never;
 
 describe('AboutSettingsScreen（关于）', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it('显示应用名（中英）与作者', () => {
     const text = renderText(<AboutSettingsScreen navigation={navigation} route={{} as never} />, 'zh');
 
-    expect(text).toContain('工业糖精');
-    expect(text).toContain('Industrial Saccharin');
-    expect(text).not.toContain('Project');
+    expect(text).toContain('|Saccharin|糖精|');
     expect(text).toContain('作者：曦予');
+  });
+
+  it('原生开发包提供直接调试和本机开发菜单', () => {
+    vi.stubGlobal('__DEV__', true);
+    const text = renderText(<AboutSettingsScreen navigation={navigation} route={{} as never} />, 'zh');
+
+    expect(text).toContain('打开 React Native 调试器');
+    expect(text).toContain('Metro');
+    expect(text).toContain('React Native 开发菜单');
+  });
+
+  it('生产包不显示开发入口', () => {
+    const text = renderText(<AboutSettingsScreen navigation={navigation} route={{} as never} />, 'en');
+
+    expect(text).not.toContain('DevTools');
+    expect(text).not.toContain('Dev Menu');
   });
 
   it('版本号读的是 app.json 而不是写死的旧值', () => {
@@ -76,7 +96,7 @@ describe('AboutSettingsScreen（关于）', () => {
     const text = renderText(<AboutSettingsScreen navigation={navigation} route={{} as never} />, 'en');
 
     expect(text).toContain('By 曦予');
-    expect(text).toContain('工业糖精');
+    expect(text).toContain('|Saccharin|糖精|');
     expect(text).toContain('Versions');
     expect(text).toContain('App version');
   });

@@ -1,5 +1,5 @@
 /**
- * 工业糖精 · 领域模型
+ * Saccharin · 领域模型
  * 该文件不依赖 React / React Native，可被纯逻辑测试直接引入。
  */
 

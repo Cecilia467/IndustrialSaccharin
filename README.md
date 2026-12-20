@@ -1,4 +1,4 @@
-# 工业糖精
+# Saccharin（糖精）
 
 只专注于聊天互动的大模型移动客户端
 
@@ -71,7 +71,12 @@ pnpm e2e             # 构建 Web 后端到端测试
 pnpm run build:debug
 ```
 
-产物为 `release/工业糖精-debug-arm64-v8a.apk` 与 `release/工业糖精-debug-universal.apk`。
+产物为 `release/Saccharin-debug-arm64-v8a.apk` 与 `release/Saccharin-debug-universal.apk`，均使用 debug 签名。
+新包名为 `cn.yamakiri.saccharin`，与旧包可以并存。换包前请在旧版导出备份，新版导入后重新填写 API Key。
+
+测试包可在「设置 → 关于」或渲染错误页打开 React Native 开发菜单，无需启动 Metro。
+要在电脑上打开 React Native DevTools，请运行 `pnpm start`；USB 真机可用 `adb reverse tcp:8081 tcp:8081` 连接 Metro，然后点击「打开 React Native 调试器」。通过局域网或模拟器连接时，如果 Android 提示「附近的设备」，需允许本地网络访问；拒绝后仍可离线使用应用和开发菜单。
+
 Windows 下 pnpm 深路径会触到 260 字符上限，脚本会自动复制到短路径、用 hoisted 依赖布局构建。
 构建结束（无论成功失败）会自动执行 `gradlew --stop` 结束 Gradle daemon，避免常驻构建进程占用内存。
 

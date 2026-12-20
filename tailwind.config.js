@@ -40,7 +40,7 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // 工业糖精品牌色：糖精粉 / 工业青 / 警示琥珀
+        // Saccharin 品牌色：糖精粉 / 工业青 / 警示琥珀
         saccharin: 'hsl(var(--saccharin))',
         industrial: 'hsl(var(--industrial))',
         warning: 'hsl(var(--warning))',

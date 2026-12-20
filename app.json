@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "工业糖精",
-    "slug": "industrial-saccharin",
+    "name": "Saccharin",
+    "slug": "saccharin",
     "scheme": "saccharin",
     "version": "202612",
     "icon": "./src/assets/launcher/icon.png",
@@ -11,10 +11,10 @@
     "backgroundColor": "#121212",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "cn.yamakiri.pis"
+      "bundleIdentifier": "cn.yamakiri.saccharin"
     },
     "android": {
-      "package": "cn.yamakiri.pis",
+      "package": "cn.yamakiri.saccharin",
       "adaptiveIcon": {
         "backgroundColor": "#121212",
         "foregroundImage": "./src/assets/launcher/messages-square.png",
@@ -27,8 +27,8 @@
       "bundler": "metro",
       "favicon": "./src/assets/launcher/icon.png",
       "output": "single",
-      "name": "工业糖精 · Industrial Saccharin",
-      "shortName": "工业糖精",
+      "name": "Saccharin",
+      "shortName": "Saccharin",
       "themeColor": "#121212",
       "backgroundColor": "#121212"
     },
@@ -37,7 +37,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "允许工业糖精访问相册，用来给智能体设置头像。"
+          "photosPermission": "允许 Saccharin 访问相册，用来给智能体设置头像。"
         }
       ]
     ],

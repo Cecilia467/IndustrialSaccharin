@@ -48,7 +48,7 @@ function HydrationGate({ children }: { children: React.ReactNode }) {
     return (
       <View className="flex-1 items-center justify-center gap-2 bg-background">
         <Text className="text-3xl">🍬</Text>
-        <Text className="text-sm text-muted-foreground">正在打开工业糖精…</Text>
+        <Text className="text-sm text-muted-foreground">正在打开 Saccharin…</Text>
       </View>
     );
   }

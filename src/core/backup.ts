@@ -172,7 +172,7 @@ export function parseBackup(raw: string): ParseResult {
 
   const payload = json as Partial<BackupPayload>;
   if (payload?.kind !== BACKUP_KIND) {
-    return { ok: false, error: '这不是工业糖精的备份文件。' };
+    return { ok: false, error: '这不是 Saccharin 的备份文件。' };
   }
   if (typeof payload.version !== 'number' || payload.version > BACKUP_VERSION) {
     return { ok: false, error: '备份版本比当前应用新，请先升级应用。' };

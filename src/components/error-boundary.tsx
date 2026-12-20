@@ -5,6 +5,7 @@ import { ScrollView } from './ui/scroll';
 import { translate } from '@/i18n';
 import { recordDiagnostic } from '@/services/diagnostics';
 import { useAppStore } from '@/state/useAppStore';
+import { ReactNativeDevTools } from './react-native-dev-tools';
 
 interface Props {
   children: ReactNode;
@@ -53,6 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
         >
           <Text className="text-sm font-semibold text-primary-foreground">{t('error.retry')}</Text>
         </Pressable>
+        <ReactNativeDevTools />
       </View>
     );
   }

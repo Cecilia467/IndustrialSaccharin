@@ -84,7 +84,7 @@ export async function clearDiagnostics(): Promise<void> {
 export function exportDiagnostics(): string {
   return JSON.stringify(
     {
-      app: 'industrial-saccharin',
+      app: 'saccharin',
       exportedAt: Date.now(),
       count: entries.length,
       entries,
@@ -124,7 +124,7 @@ export async function reportDiagnostics(): Promise<{ ok: boolean; message: strin
     const response = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source: 'industrial-saccharin', exportedAt: Date.now(), entries }),
+      body: JSON.stringify({ source: 'saccharin', exportedAt: Date.now(), entries }),
       signal: controller.signal,
     });
     if (!response.ok) return { ok: false, message: `上报失败（HTTP ${response.status}）。` };
