@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ChevronRight, Plus } from '@/components/icons';
 
 import { Badge } from '@/components/ui/badge';
+import { ScrollView } from '@/components/ui/scroll';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';

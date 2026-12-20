@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { ScrollView } from './ui/scroll';
 
 import { translate } from '@/i18n';
 import { recordDiagnostic } from '@/services/diagnostics';

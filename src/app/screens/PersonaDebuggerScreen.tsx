@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { ScrollView } from '@/components/ui/scroll';
 import { buildSystemPrompt, withDirection } from '@/core/prompt';
 import { pickProvider } from '@/core/providers';
 import { runChat } from '@/services/llm';

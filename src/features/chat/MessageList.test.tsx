@@ -95,6 +95,12 @@ function scrollEvent(offset: number, height = 1000) {
 const layoutEvent = { nativeEvent: { layout: { height: 400, width: 320 } } };
 
 describe('MessageList initial positioning', () => {
+  it('disables edge bounce without disabling message scrolling', () => {
+    const props = renderList();
+    expect(props).toMatchObject({ bounces: false, overScrollMode: 'never' });
+    expect(props.scrollEnabled).not.toBe(false);
+  });
+
   it('ignores the initial offset event, then positions at latest and corrects measurements', () => {
     const props = renderList();
     // Native lists can report offset 0 during mount before layout settles.

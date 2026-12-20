@@ -15,6 +15,14 @@
     background-color: hsl(var(--background));
   }
 
+  /* React Native Web 的滚动容器渲染为 div，不处理原生的回弹属性。 */
+  html,
+  body,
+  div,
+  textarea {
+    overscroll-behavior-y: none;
+  }
+
   :root {
     --background: 0 0% 7%;
     --foreground: 0 0% 96%;

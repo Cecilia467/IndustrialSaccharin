@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Check, Eye, EyeOff, FlaskConical, Trash2, TriangleAlert, Zap } from '@/components/icons';
+import { ScrollView } from '@/components/ui/scroll';
 
 import { createId } from '@/core/ids';
 import type { ProviderConfig, ProviderKind } from '@/core/types';

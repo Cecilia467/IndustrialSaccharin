@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Clipboard from 'expo-clipboard';
 import { ClipboardPaste, Database, Download, ShieldAlert, Trash2, Upload } from '@/components/icons';
+import { ScrollView } from '@/components/ui/scroll';
 
 import { parseBackup, serializeBackup } from '@/core/backup';
 import {

@@ -1,4 +1,5 @@
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { ScrollView } from '@/components/ui/scroll';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import { version as reactVersion } from 'react';

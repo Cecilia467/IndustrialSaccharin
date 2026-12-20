@@ -1,9 +1,10 @@
-import { Modal, Pressable, View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Modal, Pressable, View, KeyboardAvoidingView, Platform } from 'react-native';
 
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
 import { useThemeVars } from '@/theme/useThemeVars';
 import { Icon } from './icon';
+import { ScrollView } from './scroll';
 import { X } from '@/components/icons';
 import { Button } from './button';
 import { Text } from './text';

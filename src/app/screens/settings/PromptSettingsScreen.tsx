@@ -1,8 +1,9 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { PROMPT_SECTION_KEYS } from '@/core/prompt-config';
 import { Button } from '@/components/ui/button';
+import { ScrollView } from '@/components/ui/scroll';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';

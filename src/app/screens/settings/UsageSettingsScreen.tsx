@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Gauge } from '@/components/icons';
+import { ScrollView } from '@/components/ui/scroll';
 
 import { usageToCsv } from '@/core/csv';
 import { estimateCostBuckets, formatUsd } from '@/core/pricing';

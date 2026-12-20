@@ -1,4 +1,3 @@
-import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/components/icons';
 
 import { Icon } from '@/components/ui/icon';
+import { ScrollView } from '@/components/ui/scroll';
 import { Separator } from '@/components/ui/separator';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
@@ -34,13 +34,7 @@ export function SettingsScreen() {
     <Screen>
       <ScreenHeader large title={t('settings.header.title')} />
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="pb-24"
-        // 避免快速触底后，滚动容器拦截第一次点击来停止回弹。
-        bounces={false}
-        overScrollMode="never"
-      >
+      <ScrollView className="flex-1" contentContainerClassName="pb-24">
         <Group title={t('settings.group.chat')}>
           <Card>
             <SettingRow

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MessageCircle, Pencil, Plus, Trash2 } from '@/components/icons';
+import { FlatList } from '@/components/ui/scroll';
 
 import type { Agent } from '@/core/types';
 import { driveModeMeta, genderMeta } from '@/core/mode';

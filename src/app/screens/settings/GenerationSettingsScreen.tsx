@@ -1,6 +1,7 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { ScrollView } from '@/components/ui/scroll';
 import { Segmented } from '@/components/ui/segmented';
 import { Text } from '@/components/ui/text';
 import { Screen } from '@/components/screen';

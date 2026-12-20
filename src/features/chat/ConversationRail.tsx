@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Plus } from '@/components/icons';
+import { FlatList } from '@/components/ui/scroll';
 
 import { formatRelative, truncate } from '@/core/format';
 import type { Conversation } from '@/core/types';

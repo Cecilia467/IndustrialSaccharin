@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Check, Pin, Plus, Search, Settings2, Trash2, Type } from '@/components/icons';
+import { FlatList } from '@/components/ui/scroll';
 
 import type { Conversation } from '@/core/types';
 import { formatRelative, truncate } from '@/core/format';

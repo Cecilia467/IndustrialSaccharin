@@ -1,6 +1,7 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ImagePlus, Lightbulb, Zap } from '@/components/icons';
+import { ScrollView } from '@/components/ui/scroll';
 
 import { THINKING_EFFORTS, type CapabilityKey, type ThinkingEffort } from '@/core/capabilities';
 import { Button } from '@/components/ui/button';

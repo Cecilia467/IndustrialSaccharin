@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Check, Copy, Eye, ImagePlus, Plus, Trash2, X } from '@/components/icons';
+import { ScrollView } from '@/components/ui/scroll';
 
 import { DRIVE_MODES, GENDERS, driveModeMeta, genderMeta } from '@/core/mode';
 import { buildSystemPrompt } from '@/core/prompt';

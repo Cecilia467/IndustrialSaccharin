@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import {
-  FlatList,
+  type FlatList as NativeFlatList,
   Platform,
   Pressable,
   View,
@@ -12,6 +12,7 @@ import type { Agent, Message } from '@/core/types';
 import { paginateMessages } from '@/core/pagination';
 import { formatDayLabel, isSameDay } from '@/core/format';
 import { avatarInitial } from '@/components/ui/avatar';
+import { FlatList } from '@/components/ui/scroll';
 import { Text } from '@/components/ui/text';
 import { EmptyState } from '@/components/empty-state';
 import { useT } from '@/i18n';
@@ -40,7 +41,7 @@ export function MessageList({
   onLongPressMessage,
   footer,
 }: MessageListProps) {
-  const listRef = useRef<FlatList<Message>>(null);
+  const listRef = useRef<NativeFlatList<Message>>(null);
   const t = useT();
   const locale = useAppStore((s) => s.language);
   const paginationOn = useAppStore((s) => s.features.pagination);
