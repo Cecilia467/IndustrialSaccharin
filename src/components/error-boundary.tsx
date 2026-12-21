@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
         >
           <Text className="text-sm font-semibold text-primary-foreground">{t('error.retry')}</Text>
         </Pressable>
-        <ReactNativeDevTools />
+        {__DEV__ ? <ReactNativeDevTools /> : null}
       </View>
     );
   }

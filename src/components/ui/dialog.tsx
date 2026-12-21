@@ -7,6 +7,7 @@ import { Icon } from './icon';
 import { ScrollView } from './scroll';
 import { X } from '@/components/icons';
 import { Button } from './button';
+import { EditFocusScope } from './edit-focus';
 import { Text } from './text';
 
 export interface DialogProps {
@@ -84,7 +85,7 @@ export function Dialog({
               contentContainerClassName="gap-3"
               style={{ maxHeight: 460 }}
             >
-              {children}
+              <EditFocusScope>{children}</EditFocusScope>
             </ScrollView>
 
             {footer ? (

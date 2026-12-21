@@ -65,7 +65,15 @@ pnpm e2e             # 构建 Web 后端到端测试
 
 使用 ```pnpm run export:web``` 输出静态产物到 ```dist/```
 
-打可独立安装的 debug 测试包（内置 JS，不依赖 Metro）：
+构建可独立安装的 Android Release 包：
+
+``` bash
+pnpm run build:release
+```
+
+输出 `release/Saccharin-release-arm64-v8a.apk` 和 `release/Saccharin-release-universal.apk`。两包使用 debug 密钥签名以便本地安装更新，实际为不可调试的 Release 构建，内置生产 JS，不含开发菜单或调试器。不要将此测试签名用于应用商店发布。
+
+如需带开发工具的独立 debug 测试包（内置 JS，不依赖 Metro）：
 
 ``` bash
 pnpm run build:debug
@@ -79,8 +87,6 @@ pnpm run build:debug
 
 Windows 下 pnpm 深路径会触到 260 字符上限，脚本会自动复制到短路径、用 hoisted 依赖布局构建。
 构建结束（无论成功失败）会自动执行 `gradlew --stop` 结束 Gradle daemon，避免常驻构建进程占用内存。
-
-Android Release 构建请使用 ```scripts/patch-android-*.mjs```。
 
 ## 许可
 

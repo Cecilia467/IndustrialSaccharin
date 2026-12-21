@@ -11,6 +11,7 @@
     "web": "expo start --web",
     "export:web": "expo export -p web",
     "build:debug": "node scripts/build-debug-apk.mjs",
+    "build:release": "node scripts/build-debug-apk.mjs --release",
     "typecheck": "tsc --noEmit",
     "config:check": "node scripts/check-config.mjs",
     "lint": "eslint .",

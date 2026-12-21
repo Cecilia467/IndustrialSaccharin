@@ -18,12 +18,15 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 
-/** 组件里用：返回一个 t(key, params) 函数，语言切换后自动更新 */
-export function useT() {
+export function useLocale() {
   const stored = useAppStore((state) => state.language);
   const override = useContext(LocaleContext);
-  const locale = override ?? stored;
+  return override ?? stored;
+}
 
+/** 组件里用：返回一个 t(key, params) 函数，语言切换后自动更新 */
+export function useT() {
+  const locale = useLocale();
   return useMemo(
     () => (key: string, params?: Record<string, string | number>) => translate(locale, key, params),
     [locale],

@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentRef } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
+import { type TextInput, View, type TextInputProps } from 'react-native';
+import { EditText } from './edit-focus';
 
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/theme/useTheme';
@@ -18,7 +19,7 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
   const { colors } = useTheme();
   return (
     <View className="w-full gap-1">
-      <TextInput
+      <EditText
         ref={ref}
         multiline
         textAlignVertical="top"

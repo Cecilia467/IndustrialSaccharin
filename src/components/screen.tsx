@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/utils';
 import { useIsWide } from '@/hooks/useIsWide';
+import { EditFocusScope } from './ui/edit-focus';
 
 export function Screen({
   children,
@@ -25,7 +26,7 @@ export function Screen({
         className={cn('flex-1 bg-background', className)}
         style={constrained ? { maxWidth, width: '100%', alignSelf: 'center' } : undefined}
       >
-        {children}
+        <EditFocusScope>{children}</EditFocusScope>
       </View>
     </SafeAreaView>
   );

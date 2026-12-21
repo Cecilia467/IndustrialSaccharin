@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentRef } from 'react';
-import { TextInput, type TextInputProps } from 'react-native';
+import type { TextInput, TextInputProps } from 'react-native';
+import { EditText } from './edit-focus';
 
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/theme/useTheme';
@@ -15,7 +16,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
 ) {
   const { colors } = useTheme();
   return (
-    <TextInput
+    <EditText
       ref={ref}
       placeholderTextColor={colors['muted-foreground']}
       selectionColor={colors.primary}

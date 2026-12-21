@@ -6,6 +6,7 @@ import { Check, Copy, Eye, ImagePlus, Plus, Trash2, X } from '@/components/icons
 import { ScrollView } from '@/components/ui/scroll';
 
 import { DRIVE_MODES, GENDERS, driveModeMeta, genderMeta } from '@/core/mode';
+import { createId } from '@/core/ids';
 import { buildSystemPrompt } from '@/core/prompt';
 import type { Agent, DriveMode, Gender, Initiative, ReplyLength } from '@/core/types';
 import { Avatar } from '@/components/ui/avatar';
@@ -31,6 +32,10 @@ import { useTheme } from '@/theme/useTheme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AgentEditor'>;
 
+type EditorDraft = Omit<AgentDraft, 'examples'> & {
+  examples: Array<{ rowId: string; user: string; assistant: string }>;
+};
+
 export function AgentEditorScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const agentId = route.params?.agentId;
@@ -50,7 +55,7 @@ export function AgentEditorScreen({ route, navigation }: Props) {
 
   const editing = useMemo(() => agents.find((a) => a.id === agentId), [agents, agentId]);
 
-  const [draft, setDraft] = useState<AgentDraft>(() =>
+  const [draft, setDraft] = useState<EditorDraft>(() =>
     editing
       ? {
           name: editing.name,
@@ -68,13 +73,14 @@ export function AgentEditorScreen({ route, navigation }: Props) {
           boundaries: editing.boundaries,
           replyLength: editing.replyLength,
           initiative: editing.initiative,
-          examples: editing.examples ?? [],
+          examples: (editing.examples ?? []).map((row) => ({ ...row, rowId: createId('example') })),
           memories: editing.memories ?? [],
           avatarImage: editing.avatarImage,
           providerId: editing.providerId,
         }
       : {
           ...EMPTY_DRAFT,
+          examples: [],
           defaultMode: defaultAgentMode,
           replyLength: defaultReplyLength,
         },
@@ -100,8 +106,17 @@ export function AgentEditorScreen({ route, navigation }: Props) {
     [draft, promptConfig, t],
   );
 
-  const patch = <K extends keyof AgentDraft>(key: K, value: AgentDraft[K]) => {
+  const patch = <K extends keyof EditorDraft>(key: K, value: EditorDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
+    setError(null);
+  };
+
+  // 原生输入事件可能在删除行后才到达，不能按已变化的数组下标写入另一行。
+  const editExample = (rowId: string, field: 'user' | 'assistant', value: string) => {
+    setDraft((current) => ({
+      ...current,
+      examples: current.examples.map((row) => (row.rowId === rowId ? { ...row, [field]: value } : row)),
+    }));
     setError(null);
   };
 
@@ -116,6 +131,7 @@ export function AgentEditorScreen({ route, navigation }: Props) {
       return;
     }
 
+    const examples = draft.examples.map(({ user, assistant }) => ({ user, assistant }));
     if (editing) {
       updateAgent(editing.id, {
         name,
@@ -133,13 +149,13 @@ export function AgentEditorScreen({ route, navigation }: Props) {
         boundaries: draft.boundaries?.trim() || undefined,
         replyLength: draft.replyLength,
         initiative: draft.initiative,
-        examples: (draft.examples ?? []).filter((item) => item.user.trim() && item.assistant.trim()),
+        examples: examples.filter((item) => item.user.trim() && item.assistant.trim()),
         memories: (draft.memories ?? []).map((item) => item.trim()).filter(Boolean),
         avatarImage: draft.avatarImage,
         providerId: draft.providerId,
       });
     } else {
-      createAgent({ ...draft, name, tagline: draft.tagline.trim() });
+      createAgent({ ...draft, examples, name, tagline: draft.tagline.trim() });
     }
     navigation.goBack();
   };
@@ -348,8 +364,8 @@ export function AgentEditorScreen({ route, navigation }: Props) {
 
               <Field label={t('agent.examples')}>
                 <View className="gap-2">
-                  {(draft.examples ?? []).map((item, index) => (
-                    <View key={index} className="gap-1.5 rounded-md border border-border bg-card p-2">
+                  {draft.examples.map((item, index) => (
+                    <View key={item.rowId} className="gap-1.5 rounded-md border border-border bg-card p-2">
                       <View className="flex-row items-center justify-between">
                         <Text variant="caption">{t('agent.exampleIndex', { index: index + 1 })}</Text>
                         <Pressable
@@ -358,7 +374,7 @@ export function AgentEditorScreen({ route, navigation }: Props) {
                           onPress={() =>
                             patch(
                               'examples',
-                              (draft.examples ?? []).filter((_, rowIndex) => rowIndex !== index),
+                              draft.examples.filter((row) => row.rowId !== item.rowId),
                             )
                           }
                         >
@@ -369,39 +385,28 @@ export function AgentEditorScreen({ route, navigation }: Props) {
                       </View>
                       <Input
                         value={item.user}
-                        onChangeText={(value) =>
-                          patch(
-                            'examples',
-                            (draft.examples ?? []).map((row, rowIndex) =>
-                              rowIndex === index ? { ...row, user: value } : row,
-                            ),
-                          )
-                        }
+                        onChangeText={(value) => editExample(item.rowId, 'user', value)}
                         placeholder={t('agent.exampleUser')}
                         maxLength={120}
                       />
                       <Input
                         value={item.assistant}
-                        onChangeText={(value) =>
-                          patch(
-                            'examples',
-                            (draft.examples ?? []).map((row, rowIndex) =>
-                              rowIndex === index ? { ...row, assistant: value } : row,
-                            ),
-                          )
-                        }
+                        onChangeText={(value) => editExample(item.rowId, 'assistant', value)}
                         placeholder={t('agent.exampleAssistant')}
                         maxLength={120}
                       />
                     </View>
                   ))}
-                  {(draft.examples ?? []).length < 3 ? (
+                  {draft.examples.length < 3 ? (
                     <Button
                       variant="outline"
                       size="sm"
                       testID="agent-add-example"
                       onPress={() =>
-                        patch('examples', [...(draft.examples ?? []), { user: '', assistant: '' }])
+                        patch('examples', [
+                          ...draft.examples,
+                          { rowId: createId('example'), user: '', assistant: '' },
+                        ])
                       }
                     >
                       <Icon icon={Plus} size={13} />

@@ -1,5 +1,5 @@
 /**
- * 打两个「可独立安装、不依赖 Metro」的 debug 测试包：
+ * 打两个「可独立安装、不依赖 Metro」的 Android 包：
  *   - arm64-v8a
  *   - universal（armeabi-v7a / arm64-v8a / x86 / x86_64）
  *
@@ -10,7 +10,7 @@
  * 短路径、用 hoisted 依赖布局构建，再把产物拷回 `release/`。
  *
  * 用法（在项目根目录）：
- *   pnpm run build:debug
+ *   pnpm run build:release（仅签名使用 debug 密钥）或 pnpm run build:debug
  * 每次在 <项目盘符>:\\Build 下新建独立临时工程，包含 CMake 中间文件。
  * PIS_BUILD_ROOT 可指定 Build 内的父目录；不会清空已有目录。
  *
@@ -34,6 +34,9 @@ import {
 import path from 'node:path';
 
 const root = process.cwd();
+const release = process.argv.includes('--release');
+const variant = release ? 'release' : 'standalone';
+const label = release ? 'release' : 'debug';
 const buildDir = path.join(path.parse(root).root, 'Build');
 const parent = path.resolve(process.env.PIS_BUILD_ROOT ?? buildDir);
 function checkParent(dir) {
@@ -123,12 +126,29 @@ function patchJavaHome() {
   writeFileSync(file, text);
 }
 
-function addStandaloneBuildType() {
+function configureBuildType() {
   const file = path.join(buildRoot, 'android', 'app', 'build.gradle');
   let text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
   const { expo } = JSON.parse(readFileSync(path.join(buildRoot, 'app.json'), 'utf8'));
   if (!text.includes(`applicationId '${expo.android.package}'`)) {
     throw new Error('Android 包名与 app.json 不一致，请先同步本地原生工程（注意备份签名）。');
+  }
+  if (release) {
+    // 只复用签名，不继承 debug 的依赖、清单或开发版 JS 打包参数。
+    text += `
+android.buildTypes.release {
+    signingConfig android.signingConfigs.debug
+    debuggable false
+    jniDebuggable false
+}
+afterEvaluate {
+    tasks.named('createBundleReleaseJsAndAssets') {
+        devEnabled.set(false)
+    }
+}
+`;
+    writeFileSync(file, text);
+    return;
   }
   const anchor = `    buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }\n`;
   if (!text.includes(anchor)) {
@@ -169,8 +189,8 @@ function copyApk(name) {
     'build',
     'outputs',
     'apk',
-    'standalone',
-    'app-standalone.apk',
+    variant,
+    `app-${variant}.apk`,
   );
   if (!existsSync(from)) throw new Error(`没有找到构建产物：${from}`);
   const to = path.join(root, 'release', name);
@@ -212,6 +232,7 @@ try {
     throw new Error('pnpm install 失败');
   }
 
+  if (release) process.env.NODE_ENV = 'production';
   if (!existsSync(path.join(buildRoot, 'android'))) {
     run('pnpm', ['exec', 'expo', 'prebuild', '-p', 'android', '--no-install']);
   }
@@ -219,24 +240,23 @@ try {
   process.env.PIS_CMAKE_STAGING = path.join(buildRoot, 'c');
   run('node', ['scripts/patch-android-staging.mjs']);
   run('node', ['scripts/patch-android-splash.mjs']);
-  addStandaloneBuildType();
+  configureBuildType();
 
   const androidDir = path.join(buildRoot, 'android');
   const gradlew = path.join(androidDir, 'gradlew.bat');
 
-  // 1) arm64
-  run(gradlew, ['assembleStandalone', '-PreactNativeArchitectures=arm64-v8a', '--console=plain'], androidDir);
-  copyApk('Saccharin-debug-arm64-v8a.apk');
+  const args = release
+    ? [':app:assembleRelease', '-PEX_DEV_CLIENT_NETWORK_INSPECTOR=false']
+    : ['assembleStandalone'];
+  for (const [arch, abis] of [
+    ['arm64-v8a', 'arm64-v8a'],
+    ['universal', 'armeabi-v7a,arm64-v8a,x86,x86_64'],
+  ]) {
+    run(gradlew, [...args, `-PreactNativeArchitectures=${abis}`, '--console=plain'], androidDir);
+    copyApk(`Saccharin-${label}-${arch}.apk`);
+  }
 
-  // 2) universal
-  run(
-    gradlew,
-    ['assembleStandalone', '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64', '--console=plain'],
-    androidDir,
-  );
-  copyApk('Saccharin-debug-universal.apk');
-
-  console.log('\n全部完成。debug 包已内置 JS bundle，可直接安装运行，不需要 Metro。');
+  console.log(`\n全部完成。${label} 包已内置 JS bundle，可直接安装运行，不需要 Metro。`);
 } finally {
   try {
     stopBuildProcesses();

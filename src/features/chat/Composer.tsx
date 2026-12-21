@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Platform, Pressable, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, View } from 'react-native';
+import { EditText } from '@/components/ui/edit-focus';
 import { ArrowUp, ImagePlus, Square, X } from '@/components/icons';
 
 import type { DriveMode, ProviderConfig } from '@/core/types';
@@ -95,7 +96,7 @@ export function Composer({
               <Icon icon={ImagePlus} size={16} tone="muted" />
             </Pressable>
           ) : null}
-          <TextInput
+          <EditText
             value={text}
             onChangeText={setText}
             testID="composer-input"

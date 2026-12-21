@@ -87,9 +87,11 @@ export function AboutSettingsScreen({ navigation }: Props) {
             ))}
           </View>
         ) : null}
-        <View className="mx-4 mt-6">
-          <ReactNativeDevTools />
-        </View>
+        {__DEV__ ? (
+          <View className="mx-4 mt-6">
+            <ReactNativeDevTools />
+          </View>
+        ) : null}
       </ScrollView>
     </Screen>
   );
